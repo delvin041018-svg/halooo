@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>For Felicia ✈️</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  max-width: 350px;
+  margin-top: 50px;
+  text-align: center;
+}
+
+.card {
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  margin-bottom: 15px;
+}
+
+button {
+  margin: 8px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  background: #ff6f91;
+  color: white;
+  font-size: 13px;
+}
+
+#content, #game, #musicList {
+  display: none;
+}
+
+canvas {
+  background: black;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+/* CONTROL */
+.controls button {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  margin: 6px;
+  font-size: 22px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+  <h2>For Peliii </h2>
+  <h3>Open this when you're on the plane ✈️</h3>
+  <button onclick="startApp()">Click here</button>
+</div>
+
+<div id="content" class="card">
+  <h2>Safe flight yaa ke jktnya ✈️</h2>
+  <p>Semoga betah di pesawat WKWKWK</p>
+  <p>Jangan lupa istirahat klo dah sampe 🙂</p>
+  <p>+ Kabarin jg hehehehe</p>
+  <p>boleh teken tombol dibawah ini klo lg bosen</p>
+
+  <button onclick="showGame()">🎮 Main game</button>
+  <button onclick="showMusic()">🎵 Denger lagu</button>
+</div>
+
+<div id="game" class="card">
+  <p>Main pakai tombol di bawah ya 🐍</p>
+
+  <canvas id="snake" width="300" height="300"></canvas>
+
+  <div class="controls">
+    <button onclick="setDirection('up')">⬆️</button><br>
+    <button onclick="setDirection('left')">⬅️</button>
+    <button onclick="setDirection('right')">➡️</button><br>
+    <button onclick="setDirection('down')">⬇️</button>
+  </div>
+</div>
+
+<div id="musicList" class="card">
+  <p>kalo mau denger tinggal klik 😄</p>
+
+  <button onclick="playMusic(0,this)">Mean It - LANY</button><br>
+  <button onclick="playMusic(1,this)">Best Part - Daniel Caesar</button><br>
+  <button onclick="playMusic(2,this)">Strawberry & Cigarettes - Troye Sivan</button><br>
+  <button onclick="playMusic(3,this)">Here's Your Perfect - Jamie Miller</button><br>
+  <button onclick="playMusic(4,this)">2 Soon - Keshi</button>
+
+  <p id="nowPlaying" style="margin-top:15px;font-size:12px;"></p>
+</div>
+
+</div>
+
+<!-- AUDIO -->
+<audio id="song0" src="lagu1.mp3"></audio>
+<audio id="song1" src="lagu2.mp3"></audio>
+<audio id="song2" src="lagu3.mp3"></audio>
+<audio id="song3" src="lagu4.mp3"></audio>
+<audio id="song4" src="lagu5.mp3"></audio>
+
+<script>
+
+// START
+function startApp() {
+  document.getElementById("content").style.display = "block";
+}
+
+// MUSIC
+function showMusic() {
+  document.getElementById("musicList").style.display = "block";
+}
+
+function playMusic(index, btn) {
+
+  for (let i=0;i<5;i++){
+    let a = document.getElementById("song"+i);
+    a.pause();
+    a.currentTime = 0;
+    a.volume = 0;
+  }
+
+  let audio = document.getElementById("song"+index);
+  audio.play();
+
+  let vol = 0;
+  let fade = setInterval(()=>{
+    if(vol < 1){
+      vol += 0.05;
+      audio.volume = vol;
+    } else {
+      clearInterval(fade);
+    }
+  }, 100);
+
+  document.getElementById("nowPlaying").innerHTML =
+    "🎶 Now playing: " + btn.innerText;
+}
+
+// GAME
+let snake, dx, dy, food;
+let lastMove = 0;
+
+function showGame(){
+  document.getElementById("game").style.display="block";
+  startSnake();
+}
+
+function setDirection(dir){
+  let now = Date.now();
+  if(now - lastMove < 120) return;
+  lastMove = now;
+
+  if(dir=="up" && dy===0){dx=0;dy=-10;}
+  if(dir=="down" && dy===0){dx=0;dy=10;}
+  if(dir=="left" && dx===0){dx=-10;dy=0;}
+  if(dir=="right" && dx===0){dx=10;dy=0;}
+}
+
+function startSnake(){
+  const canvas = document.getElementById("snake");
+  const ctx = canvas.getContext("2d");
+
+  snake=[{x:150,y:150}];
+  dx=10; dy=0;
+  food=randomFood();
+
+  function randomFood(){
+    return {
+      x: Math.floor(Math.random()*30)*10,
+      y: Math.floor(Math.random()*30)*10
+    };
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,300,300);
+
+    ctx.fillStyle="lime";
+    snake.forEach(s=>ctx.fillRect(s.x,s.y,10,10));
+
+    ctx.fillStyle="red";
+    ctx.fillRect(food.x,food.y,10,10);
+
+    let head={x:snake[0].x+dx,y:snake[0].y+dy};
+
+    if(head.x<0||head.y<0||head.x>=300||head.y>=300){
+      alert("Game over 😄");
+      snake=[{x:150,y:150}];
+      dx=10;dy=0;
+      return;
+    }
+
+    snake.unshift(head);
+
+    if(head.x===food.x&&head.y===food.y){
+      food=randomFood();
+    } else {
+      snake.pop();
+    }
+  }
+
+  setInterval(draw,140); // lebih lambat = lebih gampang
+}
+
+</script>
+
+</body>
+</html>
